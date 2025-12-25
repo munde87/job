@@ -10,7 +10,7 @@ export const register = async (req, res) => {
 
     if (!fullname || !email || !phoneNumber || !password || !role || !pancard || !adharcard) {
       return res.status(400).json({
-        message: "Missing required fields",
+        message: "Missing required fields please fill all the fields",
         success: false,
       });
     }
@@ -18,7 +18,7 @@ export const register = async (req, res) => {
     const user = await User.findOne({ email });
     if (user) {
       return res.status(400).json({
-        message: "Email already exists",
+        message: "Email already exists try with different email",
         success: false,
       });
     }
@@ -26,7 +26,7 @@ export const register = async (req, res) => {
     const existingAdharcard = await User.findOne({ adharcard });
     if (existingAdharcard) {
       return res.status(400).json({
-        message: "Adhar number already exists",
+        message: "Adhar number already exists please check again",
         success: false,
       });
     }
@@ -34,7 +34,7 @@ export const register = async (req, res) => {
     const existingPancard = await User.findOne({ pancard });
     if (existingPancard) {
       return res.status(400).json({
-        message: "Pan number already exists",
+        message: "Pan number already exists please check again",
         success: false,
       });
     }
@@ -42,7 +42,7 @@ export const register = async (req, res) => {
     const file = req.file;
     if (!file) {
       return res.status(400).json({
-        message: "Profile image is required",
+        message: "Profile image is required please upload your profile image",
         success: false,
       });
     }
@@ -74,7 +74,7 @@ export const register = async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({
-      message: "Server Error registering user",
+      message: "Server Error registering user please try again later",
       success: false,
     });
   }
@@ -86,7 +86,7 @@ export const login = async (req, res) => {
 
     if (!email || !password || !role) {
       return res.status(400).json({
-        message: "Missing required fields",
+        message: "Missing required fields please fill all the fields",
         success: false,
       });
     }
@@ -94,7 +94,7 @@ export const login = async (req, res) => {
     const user = await User.findOne({ email });
     if (!user) {
       return res.status(404).json({
-        message: "Incorrect email or password",
+        message: "Incorrect email or password please check again",
         success: false,
       });
     }
@@ -102,14 +102,14 @@ export const login = async (req, res) => {
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(400).json({
-        message: "Incorrect email or password",
+        message: "Incorrect email or password please check again",
         success: false,
       });
     }
 
     if (user.role !== role) {
       return res.status(403).json({
-        message: "You don't have the necessary role to access this resource",
+        message: "You don't have the necessary role to access this resource please check your role",
         success: false,
       });
     }
@@ -135,19 +135,19 @@ export const login = async (req, res) => {
     return res
       .status(200)
       .cookie("token", token, {
-        maxAge: 24 * 60 * 60 * 1000,
+        maxAge: 1 * 24 * 60 * 60 * 1000,
         httpOnly: true,
         sameSite: "Strict",
       })
       .json({
-        message: `Welcome back ${user.fullname}`,
+        message: `Welcome back ${user.fullname}  enjoy your stay`,
         user: sanitizedUser,
         success: true,
       });
   } catch (error) {
     console.error(error);
     res.status(500).json({
-      message: "Server Error login failed",
+      message: "Server Error login failed please try again later",
       success: false,
     });
   }
@@ -156,7 +156,7 @@ export const login = async (req, res) => {
 export const logout = async (req, res) => {
   try {
     return res.status(200).cookie("token", "", { maxAge: 0 }).json({
-      message: "Logged out successfully",
+      message: "Logged out successfully see you again soon",
       success: true,
     });
   } catch (error) {
@@ -178,7 +178,7 @@ export const updateProfile = async (req, res) => {
 
     if (!user) {
       return res.status(404).json({
-        message: "User not found",
+        message: "User not found please check again",
         success: false,
       });
     }
@@ -208,14 +208,14 @@ export const updateProfile = async (req, res) => {
     };
 
     return res.status(200).json({
-      message: "Profile updated successfully",
+      message: "Profile updated successfully enjoy your updated profile",
       user: updatedUser,
       success: true,
     });
   } catch (error) {
     console.error(error);
     res.status(500).json({
-      message: "Server Error updating profile",
+      message: "Server Error updating profile please try again later",
       success: false,
     });
   }
